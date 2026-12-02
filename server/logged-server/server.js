@@ -7,13 +7,11 @@ const server = new http.Server();
 server.on("request", (req, res) => {
     const method = req.method;
     const url = req.url;
-    const ip = req.ip;
 
     if (method === "GET" && (url === "/logged/" || url === "/logged")) {
         const inputStream = fs.createReadStream("index.html");
         const gzip = zlib.createGzip();
 
-        console.log(ip)
 
         res.writeHead(200, {
             "transfer-encoding": "text/html",
