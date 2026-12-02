@@ -13,7 +13,7 @@ server.on("request", (req, res) => {
     const method = req.method;
     const url = req.url;
 
-    
+    console.log(method,url);
 
     const loggedClient = http.request({
         host: "localhost",
@@ -45,20 +45,19 @@ server.on("request", (req, res) => {
         inputStream.pipe(gzip).pipe(res);
     }
     else if (method === "GET" && url === "/content1") {
-        const unloggedClient = http.request({
+        const unloggedContent = http.request({
             host: "localhost",
             port: 8080,
             method: "GET",
-            path: "/unlogged/"
+            path: url
+        }, (serverRes)=>{
+            res.writeHead(serverRes.statusCode, serverRes.headers);
+            serverRes.pipe(res);
         });
-        const gzip = zlib.createGzip();
-        
-        res.writeHead(200, {
-            "content-type": "text/html",
-            "content-encoding": "gzip"
+        unloggedContent.on("end",()=>{
+            res.end();
         })
-
-        inputStream.pipe(gzip).pipe(res);
+        unloggedContent.end();
     }
     else if (method === "GET") {
         if (!isLoggedIn("")){ //isi dengan cookienya
@@ -67,14 +66,19 @@ server.on("request", (req, res) => {
             })
         };
 
-        http.request({
+        const loggedContent = http.request({
             host: "localhost",
-            port: 8080,
+            port: 8081,
             method: "GET",
             path: url,
         }, (serverRes)=>{
+            res.writeHead(serverRes.statusCode, serverRes.headers);
             serverRes.pipe(res);
         });
+        loggedContent.on("end",()=>{
+            res.end();
+        })
+        loggedContent.end();
     }
     else {
         res.writeHead(404, {
