@@ -8,7 +8,7 @@ server.on("request", (req, res) => {
     const method = req.method;
     const url = req.url;
 
-    if (method === "GET" && (url === "/unlogged/"|| url === "/content1")) {
+    if (method === "GET" && url === "/unlogged/") {
         const inputStream = fs.createReadStream("index.html");
         const gzip = zlib.createGzip();
 
