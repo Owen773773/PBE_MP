@@ -8,7 +8,7 @@ server.on("request", (req, res) => {
     const method = req.method;
     const url = req.url;
 
-    if (method === "GET" && (url === "/logged/" || url === "/logged")) {
+    if (method === "GET" && (url === "/content2")) {
         const inputStream = fs.createReadStream("index.html");
         const gzip = zlib.createGzip();
 
@@ -20,7 +20,7 @@ server.on("request", (req, res) => {
 
         inputStream.pipe(gzip).pipe(res);
     }
-    else if (method === "GET" && url === "/logged/about") {
+    else if (method === "GET" && url === "/content3") {
         const inputStream = fs.createReadStream("about.html");
         const gzip = zlib.createGzip();
 
