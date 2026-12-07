@@ -31,6 +31,24 @@ server.on("request", (req, res) => {
 
         inputStream.pipe(gzip).pipe(res);
     }
+    else if (method === "GET" && url === "/image_logged.png") {
+        const inputStream = fs.createReadStream("image.png");
+
+        res.writeHead(200, {
+            "content-type": "image/png",
+        })
+
+        inputStream.pipe(res);
+    }
+    else if (method === "GET" && url === "/image_logged_about.jpg") {
+        const inputStream = fs.createReadStream("image2.jpg");
+
+        res.writeHead(200, {
+            "content-type": "image/jpg",
+        })
+
+        inputStream.pipe(res);
+    }
     else {
         res.writeHead(404, {
             "content-type": "text/plain",

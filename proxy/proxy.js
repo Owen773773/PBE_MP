@@ -26,6 +26,16 @@ server.on("request", (req, res) => {
 
         inputStream.pipe(gzip).pipe(res);
     }
+    else if (method === "GET" && url === "/image_proxy.png") {
+        const inputStream = fs.createReadStream("image.png");
+
+        res.writeHead(200, {
+            "content-type": "image/png",
+            // "content-encoding": ""
+        })
+
+        inputStream.pipe(res);
+    }
     else if (method === "GET" && url === "/login") {
         const inputStream = fs.createReadStream("login.html");
         const gzip = zlib.createGzip();
@@ -37,7 +47,32 @@ server.on("request", (req, res) => {
 
         inputStream.pipe(gzip).pipe(res);
     }
+    else if (method === "GET" && url === "/image_login.jpg") {
+        const inputStream = fs.createReadStream("image2.jpg");
+
+        res.writeHead(200, {
+            "content-type": "image/jpg",
+            // "content-encoding": ""
+        })
+
+        inputStream.pipe(res);
+    }
     else if (method === "GET" && url === "/content1") {
+        const unloggedContent = http.request({
+            host: "localhost",
+            port: 8080,
+            method: "GET",
+            path: url
+        }, (serverRes)=>{
+            res.writeHead(serverRes.statusCode, serverRes.headers);
+            serverRes.pipe(res);
+        });
+        unloggedContent.on("end",()=>{
+            res.end();
+        })
+        unloggedContent.end();
+    }
+    else if (method === "GET" && url === "/image_unlogged.png") {
         const unloggedContent = http.request({
             host: "localhost",
             port: 8080,
