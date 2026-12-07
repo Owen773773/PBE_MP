@@ -15,19 +15,12 @@ server.on("request", (req, res) => {
 
     console.log(method,url);
 
-    const loggedClient = http.request({
-        host: "localhost",
-        port: 8081,
-        method: "GET",
-    });
-
-
     if (method === "GET" && (url === "/")) {
         const inputStream = fs.createReadStream("index.html");
         const gzip = zlib.createGzip();
 
         res.writeHead(200, {
-            "transfer-encoding": "text/html",
+            "content-type": "text/html",
             "content-encoding": "gzip"
         })
 
