@@ -1,11 +1,31 @@
 import http from "node:http";
-import https from "node:https";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import zlib from "node:zlib";
 
 const server = new http.Server();
+const cookieStorage = new Map();
+const sessionDuration = 60;
+const USERS = { admin: "1234" };
+
+function readCookies(header = ""){
+    const cookies = {};
+     for (const part of header.split(";")) {
+        const i = part.indexOf("=");
+        if (i < 0) continue;
+        cookies[part.slice(0, i).trim()] = part.slice(i + 1).trim();
+    }
+    return cookies;
+}
 
 function isLoggedIn(Logincookie){
+    const sid = readCookies(Logincookie).session;
+    const expire = cookieStorage.get(sid);
+    if(!expire) return false;
+    if(expire < Date.now()){
+        cookieStorage.delete(sid);
+        return false;
+    }
     return true;
 }
 
@@ -88,10 +108,12 @@ server.on("request", (req, res) => {
         unloggedContent.end();
     }
     else if (method === "GET") {
-        if (!isLoggedIn("")){ //isi dengan cookienya
-            res.writeHead(301,{
-                "Location": "/"
-            })
+        if (!isLoggedIn(req.headers.cookie)){
+            res.writeHead(302,{
+                "Location" : "/login",
+            }); 
+            res.end();
+            return;
         };
 
         const loggedContent = http.request({
@@ -107,6 +129,29 @@ server.on("request", (req, res) => {
             res.end();
         })
         loggedContent.end();
+    }
+    else if(method === "POST" && url === "/login") {
+        let body = "";
+        req.on("data", (chunk) => body += chunk);
+        req.on("end", () => {
+            const params = new URLSearchParams(body);
+            const username = params.get("username");
+            const password = params.get("password");
+
+            if (USERS[username] !== undefined && USERS[username] === password) {
+                const sid = crypto.randomBytes(32).toString("hex");
+                cookieStorage.set(sid, Date.now() + sessionDuration * 1000);
+
+                res.writeHead(302, {
+                    "Set-Cookie": `session=${sid}; Max-Age=${sessionDuration}; Path=/; Secure; HttpOnly; SameSite=Strict`,
+                    "Location": "/content2"
+                });
+                res.end();
+            } else {
+                res.writeHead(302, { "Location": "/login" });
+                res.end();
+            }
+        });
     }
     else {
         res.writeHead(404, {
